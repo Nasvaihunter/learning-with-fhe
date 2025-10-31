@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Learning</title>
+    <script src="https://cdn.jsdelivr.net/npm/ethers@6.7.1/dist/ethers.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #ffffff;
+            color: #000000;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 60px;
+            border-bottom: 2px solid #000000;
+            padding-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: normal;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .connection-section {
+            margin-bottom: 50px;
+            border: 1px solid #000000;
+            padding: 20px;
+        }
+
+        .connection-section h3 {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            font-weight: normal;
+        }
+
+        .connection-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: #000000;
+            color: #ffffff;
+            border: 1px solid #000000;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.2s;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: #ffffff;
+            color: #000000;
+        }
+
+        .btn:disabled {
+            background: #ffffff;
+            color: #999999;
+            border-color: #999999;
+            cursor: not-allowed;
+        }
+
+        .network-info {
+            margin-top: 15px;
+            padding: 10px;
+            border: 1px solid #000000;
+            font-size: 11px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .modules-section {
+            margin-bottom: 50px;
+        }
+
+        .modules-section h2 {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 30px;
+            font-weight: normal;
+            border-bottom: 1px solid #000000;
+            padding-bottom: 10px;
+        }
+
+        .learning-modules {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        .module-card {
+            border: 1px solid #000000;
+            padding: 20px;
+        }
+
+        .module-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #000000;
+        }
+
+        .module-title {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: normal;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 3px;
+            background: #ffffff;
+            border: 1px solid #000000;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #000000;
+            transition: width 0.5s ease;
+        }
+
+        .lesson-list {
+            list-style: none;
+            margin-bottom: 20px;
+        }
+
+        .lesson-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 11px;
+        }
+
+        .lesson-item:last-child {
+            border-bottom: none;
+        }
+
+        .lesson-checkbox {
+            margin-right: 10px;
+            cursor: pointer;
+            width: 12px;
+            height: 12px;
+        }
+
+        .lesson-text {
+            flex: 1;
+        }
+
+        .module-update-btn {
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .status-section {
+            border: 1px solid #000000;
+            padding: 20px;
+        }
+
+        .status-section h3 {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            font-weight: normal;
+            border-bottom: 1px solid #000000;
+            padding-bottom: 10px;
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .status-item {
+            text-align: center;
+            padding: 15px;
+            border: 1px solid #000000;
+        }
+
+        .status-value {
+            font-size: 32px;
+            font-weight: normal;
+            margin-bottom: 5px;
+        }
+
+        .status-label {
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #666666;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px 15px;
+            }
+
+            .header h1 {
+                font-size: 18px;
+            }
+
+            .connection-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .status-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Privacy Learning</h1>
+            <p>Confidential Progress Tracking</p>
+        </div>
+
+        <div class="connection-section">
+            <h3>Connection</h3>
+            <div class="connection-buttons">
+                <button id="connectWallet" class="btn">Connect Wallet</button>
+                <button id="deployContract" class="btn" disabled>Connect Contract</button>
+            </div>
+            <div id="networkInfo" class="network-info hidden"></div>
+            <div id="contractAddress" class="network-info hidden"></div>
+        </div>
+
+        <div class="modules-section">
+            <h2>Learning Modules</h2>
+            <div class="learning-modules">
+                <div class="module-card">
+                    <div class="module-header">
+                        <div class="module-title">Cryptography Basics</div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 0%" data-module="crypto"></div>
+                    </div>
+                    <ul class="lesson-list">
+                        <li class="lesson-item">
+                            <input type="checkbox" class="lesson-checkbox" data-module="crypto" data-lesson="0">
+                            <span class="lesson-text">Symmetric vs Asymmetric Encryption</span>
+                        </li>
+                        <li class="lesson-item">
+                            <input type="checkbox" class="lesson-checkbox" data-module="crypto" data-lesson="1">
+                            <span class="lesson-text">Hash Functions and Digital Signatures</span>
+                        </li>
+                        <li class="lesson-item">
+                            <input type="checkbox" class="lesson-checkbox" data-module="crypto" data-lesson="2">
+                            <span class="lesson-text">Public Key Infrastructure</span>
+                        </li>
+                        <li class="lesson-item">
+                            <input type="checkbox" class="lesson-checkbox" data-module="crypto" data-lesson="3">
+                            <span class="lesson-text">Advanced Encryption Standards</span>
+                        </li>
+                    </ul>
+                    <button class="btn module-update-btn" onclick="updateProgress('crypto')">Update Progress</button>
+                </div>
+
+                <div class="module-card">
+                    <div class="module-header">
+                        <div class="module-title">Blockchain Fundamentals</div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 0%" data-module="blockchain"></div>
+                    </div>
+                    <ul class="lesson-list">
+                        <li class="lesson-item">
+                            <input type="checkbox" class="lesson-checkbox" data-module="blockchain" data-lesson="0">
+                            <span class="lesson-text">What is Blockchain Technology</span>
+                        </li>
+                        <li class="lesson-item">
+                            <input type="checkbox" class="lesson-checkbox" data-module="blockchain" data-lesson="1">
+                            <span class="lesson-text">Consensus Mechanisms</span>
+                        </li>
+                        <li class="lesson-item">
+                            <input type="checkbox" class="lesson-checkbox" data-module="blockchain" data-lesson="2">
+                            <span class="lesson-text">Smart Contracts Introduction</span>
+                        </li>
+                        <li class="lesson-item">
+                            <input type="checkbox" class="lesson-checkbox" data-module="blockchain" data-lesson="3">
+                            <span class="lesson-text">Decentralized Applications</span>
+                        </li>
+                    </ul>
+                    <button class="btn module-update-btn" onclick="updateProgress('blockchain')">Update Progress</button>
+                </div>
+
+                <div class="module-card">
+                    <div class="module-header">
+                        <div class="module-title">Privacy Technologies</div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 0%" data-module="privacy"></div>
+                    </div>
+                    <ul class="lesson-list">
+                        <li class="lesson-item">
+                            <input type="checkbox" class="lesson-checkbox" data-module="privacy" data-lesson="0">
+                            <span class="lesson-text">Zero-Knowledge Proofs</span>
+                        </li>
+                        <li class="lesson-item">
+                            <input type="checkbox" class="lesson-checkbox" data-module="privacy" data-lesson="1">
+                            <span class="lesson-text">Homomorphic Encryption</span>
+                        </li>
+                        <li class="lesson-item">
+                            <input type="checkbox" class="lesson-checkbox" data-module="privacy" data-lesson="2">
+                            <span class="lesson-text">Secure Multi-Party Computation</span>
+                        </li>
+                        <li class="lesson-item">
+                            <input type="checkbox" class="lesson-checkbox" data-module="privacy" data-lesson="3">
+                            <span class="lesson-text">Privacy-Preserving Protocols</span>
+                        </li>
+                    </ul>
+                    <button class="btn module-update-btn" onclick="updateProgress('privacy')">Update Progress</button>
+                </div>
+
+                <div class="module-card">
+                    <div class="module-header">
+                        <div class="module-title">Advanced Applications</div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 0%" data-module="advanced"></div>
+                    </div>
+                    <ul class="lesson-list">
+                        <li class="lesson-item">
+                            <input type="checkbox" class="lesson-checkbox" data-module="advanced" data-lesson="0">
+                            <span class="lesson-text">Privacy-Preserving Machine Learning</span>
+                        </li>
+                        <li class="lesson-item">
+                            <input type="checkbox" class="lesson-checkbox" data-module="advanced" data-lesson="1">
+                            <span class="lesson-text">Confidential Computing</span>
+                        </li>
+                        <li class="lesson-item">
+                            <input type="checkbox" class="lesson-checkbox" data-module="advanced" data-lesson="2">
+                            <span class="lesson-text">Private DeFi Applications</span>
+                        </li>
+                        <li class="lesson-item">
+                            <input type="checkbox" class="lesson-checkbox" data-module="advanced" data-lesson="3">
+                            <span class="lesson-text">Future of Privacy Technology</span>
+                        </li>
+                    </ul>
+                    <button class="btn module-update-btn" onclick="updateProgress('advanced')">Update Progress</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="status-section">
+            <h3>Statistics</h3>
+            <div class="status-grid">
+                <div class="status-item">
+                    <div class="status-value" id="totalLessons">0</div>
+                    <div class="status-label">Lessons Completed</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-value" id="totalModules">0</div>
+                    <div class="status-label">Modules Completed</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-value" id="overallProgress">0%</div>
+                    <div class="status-label">Overall Progress</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-value" id="learningStreak">0</div>
+                    <div class="status-label">Learning Streak</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
